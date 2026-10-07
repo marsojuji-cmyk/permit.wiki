@@ -26,10 +26,10 @@ Stdlib-only Python. There are no runtime dependencies: the HTTP layer is `http.s
 | `settlement/paypal_client.py` | `PayPalClient` interface + `MockPayPalClient` (call recording, fault injection) |
 | `settlement/sandbox_client.py` | `SandboxPayPalClient`: real REST against `api-m.sandbox.paypal.com` |
 | `server.py` | JSON service (see [HTTP API Reference](HTTP-API-Reference)) |
-| `dashboard/` | Live view + e-stop + approve/deny |
+| `dashboard/` | Live view, delegation graph, e-stop, revoke-cascade, cap tighten, approve/deny |
 | `agent/` | ReAct loop + permit-bound tools |
 | `scenarios/sla_escrow.py` | Agent-to-agent SLA settlement scenario |
-| `trace.py` | HTTP smoke driver for `server.py` |
+| `trace.py` | HTTP smoke driver for `server.py` (free loopback port) |
 | `demo*.py` | Demos. See [Running the Demos](Running-the-Demos) |
 
 ## Design rules visible in code
@@ -42,14 +42,13 @@ Stdlib-only Python. There are no runtime dependencies: the HTTP layer is `http.s
 ## Ports
 | Port | Who |
 |---|---|
-| 8741 | `server.py` default; `trace.py` (hard-coded) |
+| 8741 | `server.py` default (`trace.py` now uses a free port) |
 | 8471 | Dashboard default (`demo_six_beat.py`, `demo_delegation.py`, standalone) |
 | 8474 | `demo_approval.py` dashboard |
 
 ## Configuration
 | Env var | Used by |
 |---|---|
-| `PERMIT_PAYPAL_CLIENT_ID` / `PERMIT_PAYPAL_CLIENT_SECRET` | `server.py --sandbox`, `scripts/sandbox_smoke.py` |
+| `PERMIT_PAYPAL_CLIENT_ID` / `PERMIT_PAYPAL_CLIENT_SECRET` | `server.py --sandbox` |
 | `PERMIT_PAYPAL_MERCHANT_ID` | Merchant binding (optional, recommended) |
-| `PERMIT_GROK_CLI` | LLM runner path for the agent demos |
-| `PERMIT_SMOKE_WAIT_S` | Smoke-test approval wait (default 0) |
+| `PERMIT_GROK_CLI` | LLM runner path for live agent demos. **Required, no default** |

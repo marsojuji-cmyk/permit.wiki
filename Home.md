@@ -6,7 +6,7 @@
 - Built for the [PayPal AI Hackathon](https://paypalaihackathon.devpost.com/). Deadline: **Nov 12, 2026, 12:00 pm Pacific**
 - Owner: Marcus Richards
 
-> **Last verified:** commit `d7d27d6` · 2026-10-06 (America/Edmonton) · `python -m pytest -q` → **166 passed** (mock rail) · `python demo.py` → exit 0, ledger chain `VERIFIED` (15 receipts)
+> **Last verified:** commit `9900817` · 2026-10-07 (America/Edmonton) · `python -m pytest -q` → **170 passed** (mock rail) · `python demo.py` → exit 0, ledger chain `VERIFIED` (15 receipts)
 
 ## Start here
 | If you want to… | Read |
@@ -20,10 +20,10 @@
 | Know what it does *not* do | [Production Boundaries](Production-Boundaries) |
 
 ## Status at a glance
-| Area | State at `d7d27d6` |
+| Area | State at `9900817` |
 |---|---|
-| Test suite (mock rail) | 166 passed locally; CI `ci` run on this commit: success |
+| Test suite (mock rail) | 170 passed locally; CI `ci` run on this commit: success |
 | Credential-free demo | `demo.py` and `demo_sla_escrow.py` run offline with no LLM |
-| LLM-driven demos | `demo_six_beat.py`, `demo_delegation.py`, `demo_approval.py` need an LLM runner CLI (`PERMIT_GROK_CLI`); `demo_six_beat.py` can replay a saved transcript instead |
-| PayPal sandbox | One recorded launch run (2026-10-05) in `runs/`. See [Evidence Map](Evidence-Map) |
+| LLM-driven demos | `demo_six_beat.py`, `demo_delegation.py`, `demo_approval.py` **require** `PERMIT_GROK_CLI` (no default). Only `demo_six_beat.py` offers `--replay` of a transcript you recorded |
+| PayPal sandbox | Client and runbook in the tree. No recorded sandbox run in the tree (README: "not yet recorded"). See [Evidence Map](Evidence-Map) |
 | Hackathon package | Demo video and Devpost text not submitted. See [Hackathon Submission Status](Hackathon-Submission-Status) |

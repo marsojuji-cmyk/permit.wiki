@@ -1,6 +1,6 @@
 # PayPal Sandbox Runbook (summary)
 
-Procedure only. Source: `docs/sandbox-runbook.md` and `.cursor/rules/paypal-sandbox.mdc`. **Nothing here was executed for this wiki.** Running anything against the sandbox is a maintainer decision.
+Procedure only. Source: `docs/sandbox-runbook.md` and `settlement/sandbox_client.py` at `9900817`. **Nothing here was executed for this wiki.** Running anything against the sandbox is a maintainer decision.
 
 ## Prerequisites
 - Environment variables (never commit, never print):
@@ -21,19 +21,16 @@ Procedure only. Source: `docs/sandbox-runbook.md` and `.cursor/rules/paypal-sand
 8. Record `GET /api/ledger` at the end. The receipt chain is the evidence.
 
 ## Scripted beats (runbook)
-Setup $50 → real $30 purchase captured → $60 blocked with zero new authorizations → e-stop mid-hold voids the authorization → tampered evidence refused → dropped capture response → UNKNOWN → reconcile with exactly one capture.
+Setup $50 → real $30 purchase captured → $60 blocked with zero new authorizations → e-stop mid-hold voids the authorization → tampered evidence refused → dropped capture response → UNKNOWN → reconcile with exactly one capture. The README says this integrated run is "not yet recorded".
 
-## Sandbox client facts (code)
+## Sandbox client facts (code at `9900817`)
 - Orders API, `intent: AUTHORIZE`, currency **CAD**. Amounts are sent as `cents/100` formatted to 2 decimals.
-- Trust binding on authorize: the payee `merchant_id` (if configured), the currency CAD, and the exact cents must match, or `MerchantMismatch` is raised. Binding uses the **GET order** response, because the POST authorize response can omit the payee.
-- A 422 `ORDER_NOT_APPROVED` raises `NeedsPayerApproval`. A 422 `ORDER_ALREADY_AUTHORIZED` is recovered by reading the existing authorization via GET (fix from the 2026-10-05 launch, with 2 regression tests).
+- Trust binding on authorize: the payee `merchant_id` (if configured), the currency CAD, and the exact cents must match, or `MerchantMismatch` is raised. Binding runs against the **POST authorize response**.
+- A 422 `ORDER_NOT_APPROVED` raises `NeedsPayerApproval`. Any other non-200/201 response fails an assertion.
+- ⚠️ **`ORDER_ALREADY_AUTHORIZED` recovery is absent.** The recovery (read the existing authorization via GET order) and GET-based trust binding were added in `ea2dcd3` after the 2026-10-05 sandbox run. They were removed in `980da3e`, along with their 2 regression tests. On `9900817`, a 422 `ORDER_ALREADY_AUTHORIZED` would raise an `AssertionError` in `authorize_order`. Whether PayPal still returns that code on this flow: Unknown (not exercised).
 - Every HTTP call has a 30 s timeout. `wait_for_approval()` defaults to a 120 s timeout and 5 s polling.
 
-## Helpers (maintainer-only)
-| Script | What it does |
-|---|---|
-| `scripts/sandbox_smoke.py` | OAuth → $1.00 CAD order → reads its state. If approved, it authorizes and immediately **voids** the order and never captures. Exit codes `0` rail live, `1` broken, `2` credentials missing. `PERMIT_SMOKE_WAIT_S` (default `0`) sets the approval wait |
-| `launch_sandbox.py` | Reads `.env.sandbox` from a hard-coded local path on the author's machine, maps the variable names, and execs `server.py --sandbox` on 8741. It is not portable |
-| `.cursor/mcp.json` | PayPal sandbox MCP (OAuth in browser, no stored secrets) + Context7 |
+## Helpers
+The sandbox smoke script (`scripts/sandbox_smoke.py`) and the launch helper (`launch_sandbox.py`) are **no longer in the tree** (removed in `980da3e`). The only sandbox entry point at `9900817` is `server.py --sandbox`.
 
-See [[Evidence Map|Evidence-Map]] for what the one recorded sandbox run shows.
+See [[Evidence Map|Evidence-Map]] for what sandbox evidence exists.

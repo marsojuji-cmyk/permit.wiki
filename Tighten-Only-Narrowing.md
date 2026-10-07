@@ -1,6 +1,6 @@
 # Tighten-Only Narrowing
 
-A live permit can be **narrowed** after it is issued. It can never be widened. Code: `PermitStore.tighten()`. HTTP: `POST /api/permits/<id>/tighten`.
+A live permit can be **narrowed** after it is issued. It can never be widened. Code: `PermitStore.tighten()`. HTTP: `POST /api/permits/<id>/tighten`. Dashboard: `POST /api/tighten` (cap only, `{permit_id, cap_cents}`); the dashboard state also reports `effective_cap_cents`.
 
 ## Parameters (at least one)
 | Parameter | Rule |
@@ -17,7 +17,7 @@ A live permit can be **narrowed** after it is issued. It can never be widened. C
 - Rejected: a revoked permit, an expired permit, a widening, or a no-op. These give HTTP 400. An unknown permit gives 404.
 - Tightened values feed the [[gate|The-Four-Clause-Gate]] and delegation. Block reasons are `tightened_cap_exceeded` and `tightened_expiry_passed`.
 
-## Observed limit (verified in-process at `d7d27d6`)
+## Observed limit (re-verified in-process at `9900817`)
 The release-time admission check in `settlement/verifier.py` compares against the **granted** `permit.expiry`, not the tightened one. In a local run, a hold authorized before a tightened expiry still captured after that expiry had passed, while new spends were blocked with `tightened_expiry_passed`. See [[Production Boundaries|Production-Boundaries]].
 
 Tests: `tests/test_tighten.py` (19).

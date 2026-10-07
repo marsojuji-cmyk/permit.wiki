@@ -28,5 +28,5 @@ If a **void** times out after a refusal, a failed admission, a broken chain or a
 
 ## Proof
 - `demo_six_beat.py` beat 6 (mock, `after_apply`): UNKNOWN → reconcile → one capture.
-- Sandbox launch 2026-10-05, beat 8: UNKNOWN (`capture_timeout`) → reconcile found the authorization still live → VOIDED. Source: `runs/launch-2026-10-05-summary.md`.
+- Sandbox: no recorded sandbox run is in the tree at `9900817`. A 2026-10-05 run log was removed from the public tree in PR #5, so it is not cited here.
 - Tests: `tests/test_reconcile.py` (6) and `tests/test_server.py::test_reconcile_route_converges_unknown`.

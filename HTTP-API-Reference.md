@@ -1,6 +1,6 @@
 # HTTP API Reference
 
-Taken from the route code in `server.py` and `dashboard/server.py` at `d7d27d6`. Both use the stdlib `http.server` (`ThreadingHTTPServer`). JSON in, JSON out. **No caller authentication.**
+Taken from the route code in `server.py` and `dashboard/server.py` at `9900817`. Both use the stdlib `http.server` (`ThreadingHTTPServer`). JSON in, JSON out. **No caller authentication.**
 
 ## Permit service: `server.py`
 `python server.py [--port 8741] [--sandbox]`. Binds `127.0.0.1`. Default port **8741**. Mock rail unless `--sandbox` is given.
@@ -29,7 +29,7 @@ That is 14 routes: 3 GET and 11 POST.
 ### Behaviour worth knowing
 - **Refusals return 200.** A BLOCKED spend, a REFUSED release or a pending approval comes back as HTTP 200 with `allowed`/`released: false` and a `reason`.
 - **Pending approval:** the spend response has no top-level `approval_id`. It is in the `APPROVAL_PENDING` receipt payload inside `receipts`.
-- **`cap_cents` coercion:** `/api/permits` and `/delegate` run `int(body["cap_cents"])`. In a local probe, `50.7` was granted as `50`, `"5000"` as `5000`, and `true` as `1`. `0.5` (which becomes `0`) raised inside the handler and the connection closed with no HTTP response. `/check`, `/spend` and `/tighten` reject non-int values with 400.
+- **`cap_cents` coercion:** `/api/permits` and `/delegate` run `int(body["cap_cents"])`. In a local probe at `9900817`, `50.7` was granted as `50`, `"5000"` as `5000`, and `true` as `1`, and a delegate with `10.9` carved `10`. `0.5` (which becomes `0`) raised inside the handler and the connection closed with no HTTP response. `/check`, `/spend` and `/tighten` reject non-int values with 400.
 - **No approval endpoints** on this service, and the grant takes no threshold. See [[Principal Approvals|Principal-Approvals]].
 - **`/estop` does not cascade**, despite the module docstring. See [[E-Stop and Revocation|E-Stop-and-Revocation]].
 - Pending sandbox operations are held in memory (`PENDING_OPS`).
@@ -40,8 +40,10 @@ Started in-process by the LLM demos (default port **8471**; `demo_approval.py` u
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/` | `dashboard/index.html` |
-| GET | `/api/state` | Permits, escrows, receipts, `chain_ok`, pending approvals (the page polls this every second) |
+| GET | `/api/state` | Permits (including `effective_cap_cents`), escrows, receipts, `chain_ok`, pending approvals (the page polls every second) |
 | POST | `/api/estop` | `{permit_id}` → `flow.estop()` (single permit, not a cascade) |
+| POST | `/api/revoke-cascade` | `{permit_id}` → `flow.revoke_cascade()` (whole subtree) |
+| POST | `/api/tighten` | `{permit_id, cap_cents}`: narrow the cap only. A non-int or non-positive `cap_cents` gives `{ok: false}` |
 | POST | `/api/approvals/<approval_id>/approve` | Principal approves (actor `dashboard`) |
 | POST | `/api/approvals/<approval_id>/deny` | Principal denies |
 

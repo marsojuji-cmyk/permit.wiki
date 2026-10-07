@@ -10,7 +10,7 @@ AI agents are getting wallets. A budget written into a prompt is not a control. 
 - Every attempt is written to a tamper-evident [[claim ledger|Claim-Ledger]].
 - A human keeps the brakes: [[e-stop and cascade revoke|E-Stop-and-Revocation]], [[approval thresholds|Principal-Approvals]], and [[tighten-only narrowing|Tighten-Only-Narrowing]].
 
-## What is implemented (code at `d7d27d6`)
+## What is implemented (code at `9900817`)
 | Capability | Where |
 |---|---|
 | Four-clause gate + positive-integer amount guard | `permit/permit.py` |
@@ -20,7 +20,7 @@ AI agents are getting wallets. A budget written into a prompt is not a control. 
 | Real PayPal sandbox REST client (CAD, merchant binding) | `settlement/sandbox_client.py` |
 | Delegation, cascade revoke, tighten, approvals | `permit/permit.py`, `permit/flow.py` |
 | JSON HTTP service | `server.py` |
-| Live dashboard | `dashboard/` |
+| Live dashboard (state, e-stop, revoke-cascade, cap tighten, approvals) | `dashboard/` |
 | LLM agent spender | `agent/` |
 
 ## Actors

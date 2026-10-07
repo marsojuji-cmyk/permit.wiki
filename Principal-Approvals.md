@@ -27,4 +27,4 @@ A permit can carry an **approval threshold**. Spends at or below it go through t
 
 ## Demo and tests
 - `demo_approval.py` (LLM agent, dashboard on port 8474): auto-allow, approve, deny, then approve followed by a cap tighten, which fails closed.
-- `tests/test_approval.py`: 17 tests.
+- `tests/test_approval.py`: 18 tests. That includes `test_approval_fails_closed_when_parent_revoked` (PR #10): the permit is revoked while an approved request is pending, completion is refused, PayPal is not called, and the approval stays `approved`.

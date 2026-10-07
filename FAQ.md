@@ -1,13 +1,13 @@
 # FAQ
 
 **Does the demo call PayPal?**
-No. Every demo uses the mock rail. Only `server.py --sandbox`, `scripts/sandbox_smoke.py` and `launch_sandbox.py` touch PayPal's sandbox.
+No. Every demo uses the mock rail. At `9900817`, only `server.py --sandbox` (via `SandboxPayPalClient`) touches PayPal's sandbox.
 
 **What can I run with no keys and no LLM?**
 `python demo.py`, `python demo_sla_escrow.py --fast`, `python trace.py`, `python server.py`, and `python -m pytest -q`.
 
 **Why does `demo_six_beat.py` fail for me?**
-It drives a real LLM through the CLI in `PERMIT_GROK_CLI`. The default path exists only on the author's machine. Set the variable, or pass `--replay <transcript.jsonl>`.
+It drives a real LLM through the runner in `PERMIT_GROK_CLI`, which is required and has no default. If it is unset or not a file, the demo stops at the first agent beat with setup guidance. Set it, or pass `--replay <transcript.jsonl>` with a transcript from an earlier live run (none is committed). See [[Running the Demos|Running-the-Demos]].
 
 **Can a blocked spend reach PayPal?**
 No. `check()` returns before `authorize()`. `trace.py` proves this with a spy whose `authorize()` raises if it is called.
@@ -27,8 +27,8 @@ No. It is an internally consistent, in-memory hash chain. It is not signed, not 
 **What currency?**
 CAD on the sandbox rail. Amounts are integer cents everywhere.
 
-**Why does `test_trace_exits_clean` sometimes fail?**
-Something else holds port 8741. Stop any stray `server.py`.
+**Does `trace.py` still collide with a server on 8741?**
+No. Since `17943eb` it uses a free loopback port.
 
 **Where do I report a security issue?**
 GitHub private vulnerability reporting. See [[Contributing]].
